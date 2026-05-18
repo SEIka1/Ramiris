@@ -27,15 +27,15 @@ with Ramiris. Third-party plugins are licensed separately by their authors.
 
 ## Pricing
 
-Indicative pricing. All listed fees are annual and cover one organization for
-one year unless a signed agreement says otherwise.
+Indicative pricing. All listed paid fees are annual and cover one organization
+for one year unless a signed agreement says otherwise.
 
-| Organization size | Annual fee, USD |
-|-------------------|-----------------|
-| 1-10 employees    | Free/year       |
-| 11-50 employees   | $500/year       |
-| 51-250 employees  | $2,000/year     |
-| 250+ employees    | $5,000/year     |
+| Organization size | Annual fee, USD     |
+|-------------------|---------------------|
+| 1-10 employees    | Free while eligible |
+| 11-50 employees   | $500/year           |
+| 51-250 employees  | $2,000/year         |
+| 250+ employees    | $5,000/year         |
 
 One license covers one legal company only. Parent companies, subsidiaries,
 affiliates, clients, and contractors need separate coverage unless a signed
@@ -43,6 +43,11 @@ agreement says otherwise.
 
 The free tier is still subject to the commercial license terms and may require
 registration or a license key.
+
+The free tier applies only while the company has 1-10 employees. If the company
+reaches 11 or more employees, it must buy at least the 11-50 employee annual
+license to continue commercial use. Paid tiers are measured at purchase and
+renewal unless a signed agreement says otherwise.
 
 Final commercial terms require a written agreement. See
 `COMMERCIAL_LICENSE_AGREEMENT.md` for the current working template.

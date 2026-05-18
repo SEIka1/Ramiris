@@ -73,16 +73,21 @@ Licensee must purchase a tier that matches or exceeds its Employee Count.
 
 Unless the Order Form states otherwise, the standard annual tiers are:
 
-| Employee Count | Annual fee, USD |
-|----------------|-----------------|
-| 1-10           | Free/year       |
-| 11-50          | $500/year       |
-| 51-250         | $2,000/year     |
-| 250+           | $5,000/year     |
+| Employee Count | Annual fee, USD     |
+|----------------|---------------------|
+| 1-10           | Free while eligible |
+| 11-50          | $500/year           |
+| 51-250         | $2,000/year         |
+| 250+           | $5,000/year         |
 
 Licensee represents that the selected tier is accurate as of the effective date.
-If Licensee's Employee Count exceeds the purchased tier during the License Term,
-Licensee must notify Licensor and purchase the correct tier within 30 days.
+Employee Count for paid tiers is measured on the effective date and at each
+renewal unless the Order Form states otherwise.
+
+The free tier applies only while Licensee has 1-10 employees. If Licensee's
+Employee Count reaches 11 or more during the License Term, Licensee must
+purchase at least the 11-50 employee annual license before continuing commercial
+use under this Agreement.
 
 One license covers one Licensed Company only. Parent companies, subsidiaries,
 affiliates, clients, contractors, and other legal entities are not covered unless

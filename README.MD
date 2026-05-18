@@ -23,6 +23,9 @@ Ramiris is dual-licensed:
 - A commercial license for proprietary use outside AGPL terms. See
   `COMMERCIAL.md`.
 
+Contributions require the Ramiris Contributor Assignment Agreement. See
+`CONTRIBUTING.md`.
+
 ## MVP Usage
 
 List discovered plugins:

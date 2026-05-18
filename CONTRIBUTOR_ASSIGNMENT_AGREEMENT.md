@@ -118,7 +118,12 @@ by the laws of the Russian Federation.
 Any dispute must be resolved in the competent courts of the Russian Federation
 unless a signed contributor record states otherwise.
 
-## 12. Signatures
+## 12. Language
+
+This Agreement is written in English. The English version controls unless a
+signed contributor record states otherwise.
+
+## 13. Signatures
 
 Project Owner:
 

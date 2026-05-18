@@ -200,7 +200,12 @@ unless the Order Form states otherwise.
 If an Order Form conflicts with this Agreement, the Order Form controls for that
 specific transaction.
 
-## 17. Signatures
+## 17. Language
+
+This Agreement is written in English. The English version controls unless the
+Order Form states otherwise.
+
+## 18. Signatures
 
 Licensor:
 

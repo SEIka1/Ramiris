@@ -1,0 +1,16 @@
+schema = 1
+name = "cpp"
+version = "0.1.0"
+category = "language"
+license = "AGPL-3.0-only"
+library = "cpp"
+languages = ["cpp"]
+dependencies = []
+cxx_standard = 26
+
+[[arguments]]
+name = "source_dir"
+type = "string"
+required = false
+default = "src"
+description = "Directory for C++ source files"

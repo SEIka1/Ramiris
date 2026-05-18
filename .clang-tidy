@@ -1,0 +1,134 @@
+---
+# .clang-tidy - production-oriented configuration for modern C++.
+# Designed for C++26, strict but practical.
+
+# Base setup: run the main check families, except noisy checks.
+Checks: >
+  -*,
+  bugprone-*,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-narrowing-conversions,
+  -bugprone-implicit-widening-of-multiplication-result,
+  clang-analyzer-*,
+  concurrency-*,
+  cppcoreguidelines-*,
+  -cppcoreguidelines-avoid-magic-numbers,
+  -cppcoreguidelines-owning-memory,
+  -cppcoreguidelines-avoid-non-const-global-variables,
+  -cppcoreguidelines-pro-type-reinterpret-cast,
+  -cppcoreguidelines-pro-bounds-array-to-pointer-decay,
+  -cppcoreguidelines-pro-bounds-pointer-arithmetic,
+  -cppcoreguidelines-special-member-functions,
+  google-*,
+  -google-readability-todo,
+  -google-runtime-references,
+  hicpp-*,
+  -hicpp-signed-bitwise,
+  llvm-*,
+  -llvm-header-guard,
+  -llvm-include-order,
+  -llvm-namespace-comment,
+  misc-*,
+  -misc-non-private-member-variables-in-classes,
+  -misc-unused-parameters,
+  modernize-*,
+  -modernize-use-nodiscard,
+  -modernize-return-braced-init-list,
+  -modernize-use-auto,
+  performance-*,
+  portability-*,
+  readability-*,
+  -readability-identifier-length,
+  -readability-magic-numbers,
+  -readability-function-cognitive-complexity,
+  -readability-braces-around-statements,
+  -readability-implicit-bool-conversion,
+  -readability-uppercase-literal-suffix,
+  -readability-suspicious-call-argument,
+  -readability-convert-member-functions-to-static
+
+# Per-check configuration.
+CheckOptions:
+  # Magic-number exceptions.
+  - key: readability-magic-numbers.IgnoredNumbers
+    value: '0;1;-1;2;3;4;5;6;7;8;9;10;100;1000;1024;'
+
+  # Minimum identifier length; common short loop names are allowed.
+  - key: readability-identifier-length.MinVariableNameLength
+    value: '2'
+  - key: readability-identifier-length.IgnoredVariableNames
+    value: 'i;j;k;x;y;z;e;ex;id;io;ok;fn;it;end;ptr;in;out'
+
+  - key: google-readability-function-size.StatementThreshold
+    value: '800' # statement count, not line count
+
+  - key: cppcoreguidelines-rvalue-reference-param-not-moved.CheckOnBoundParam
+    value: 'true'
+
+  # Allow static_cast in macros.
+  - key: cppcoreguidelines-pro-type-static-cast-downcast.IgnoreMacros
+    value: 'true'
+
+  - key: bugprone-exception-escape.FunctionsThatShouldNotThrow
+    value: 'main;winmain;WinMain;__scrt_common_main_seh'
+
+  # Allow short names in lambdas and small callbacks.
+  - key: readability-identifier-length.IgnoredParameterNames
+    value: 'c;ch;str;s;t;n;m;c1;c2;out;err'
+
+  - key: cert-err09-cxx.IgnoreDestructors
+    value: 'true'
+
+  # Type names use PascalCase.
+  - key: readability-identifier-naming.ClassCase
+    value: 'CamelCase'
+  - key: readability-identifier-naming.StructCase
+    value: 'CamelCase'
+  - key: readability-identifier-naming.EnumCase
+    value: 'CamelCase'
+
+  # Global constants use UPPER_CASE.
+  - key: readability-identifier-naming.GlobalConstantCase
+    value: 'UPPER_CASE'
+
+  # Functions use camelBack.
+  - key: readability-identifier-naming.FunctionCase
+    value: 'camelBack'
+
+  # Data members use trailing underscores.
+  - key: readability-identifier-naming.MemberCase
+    value: 'lower_case'
+  - key: readability-identifier-naming.MemberSuffix
+    value: '_'
+
+  # Private data members follow the same convention.
+  - key: readability-identifier-naming.PrivateMemberCase
+    value: 'lower_case'
+  - key: readability-identifier-naming.PrivateMemberSuffix
+    value: '_'
+
+  # Local variables use lower_case.
+  - key: readability-identifier-naming.VariableCase
+    value: 'lower_case'
+
+# Treat important checks as warnings-as-errors.
+WarningsAsErrors: >
+  bugprone-*,
+  clang-analyzer-*,
+  cppcoreguidelines-*,
+  hicpp-*,
+  modernize-*,
+  performance-*,
+  readability-*
+
+# Ignore generated files and third-party libraries.
+HeaderFilterRegex: '^(?!.*(third_party|external|generated|build)).*\.h$'
+
+# Output format suitable for IDEs and CI.
+Format: 'visual studio'
+
+# Do not analyze system headers.
+SystemHeaders: false
+
+# Use colored output.
+UseColor: true

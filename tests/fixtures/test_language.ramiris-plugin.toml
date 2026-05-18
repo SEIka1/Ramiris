@@ -1,0 +1,9 @@
+schema = 1
+name = "test-cpp-language"
+version = "0.1.0"
+category = "language"
+license = "AGPL-3.0-only"
+library = "test_language"
+languages = ["cpp"]
+dependencies = []
+cxx_standard = 26

@@ -1,0 +1,29 @@
+schema = 1
+name = "cmake"
+version = "0.1.0"
+category = "build-system"
+license = "AGPL-3.0-only"
+library = "cmake"
+languages = ["cpp"]
+dependencies = ["project-type/console-app"]
+cxx_standard = 26
+
+[[arguments]]
+name = "target"
+type = "string"
+required = false
+description = "CMake target name"
+
+[[arguments]]
+name = "source"
+type = "string"
+required = false
+default = "src/main.cpp"
+description = "C++ source file passed to add_executable"
+
+[[arguments]]
+name = "standard"
+type = "integer"
+required = false
+default = "26"
+description = "C++ standard between 17 and 26"

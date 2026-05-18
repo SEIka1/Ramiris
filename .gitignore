@@ -1,0 +1,43 @@
+# Build directories
+build/
+cmake-build-*/
+out/
+dist/
+install/
+_deps/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+CTestTestfile.cmake
+DartConfiguration.tcl
+Testing/
+.ninja_deps
+.ninja_log
+build.ninja
+Makefile
+
+# CMake/compile outputs
+compile_commands.json
+*.o
+*.obj
+*.a
+*.so
+*.dll
+*.dylib
+*.exe
+
+# Xmake leftovers
+.xmake/
+.objs/
+
+# IDE/editor
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS/temp
+.DS_Store
+Thumbs.db
+*.tmp
+*.log

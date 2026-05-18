@@ -1,0 +1,16 @@
+schema = 1
+name = "clang-format"
+version = "0.1.0"
+category = "quality"
+license = "AGPL-3.0-only"
+library = "clang_format"
+languages = ["cpp"]
+dependencies = []
+cxx_standard = 26
+
+[[arguments]]
+name = "style"
+type = "string"
+required = false
+default = "LLVM"
+description = "Base clang-format style"

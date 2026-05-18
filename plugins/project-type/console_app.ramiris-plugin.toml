@@ -1,0 +1,22 @@
+schema = 1
+name = "console-app"
+version = "0.1.0"
+category = "project-type"
+license = "AGPL-3.0-only"
+library = "console_app"
+languages = ["cpp"]
+dependencies = ["language/cpp"]
+cxx_standard = 26
+
+[[arguments]]
+name = "entrypoint"
+type = "string"
+required = false
+default = "src/main.cpp"
+description = "Generated C++ entrypoint path"
+
+[[arguments]]
+name = "message"
+type = "string"
+required = false
+description = "Message printed by the generated console application"

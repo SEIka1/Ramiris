@@ -1,0 +1,6 @@
+CompileFlags:
+  Add:
+    - -std=c++26
+    - -I/usr/include/c++/15.2.1
+    - -D_GLIBCXX_USE_CXX11_ABI=1
+  Compiler: g++

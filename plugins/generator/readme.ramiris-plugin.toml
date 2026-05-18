@@ -1,0 +1,28 @@
+schema = 1
+name = "readme"
+version = "0.1.0"
+category = "generator"
+license = "AGPL-3.0-only"
+library = "readme"
+languages = ["cpp"]
+dependencies = []
+cxx_standard = 26
+
+[[arguments]]
+name = "path"
+type = "string"
+required = false
+default = "README.md"
+description = "README output path"
+
+[[arguments]]
+name = "title"
+type = "string"
+required = false
+description = "README title"
+
+[[arguments]]
+name = "body"
+type = "string"
+required = false
+description = "README body"

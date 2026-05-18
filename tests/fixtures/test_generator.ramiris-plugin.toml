@@ -1,0 +1,9 @@
+schema = 1
+name = "test-generator"
+version = "0.1.0"
+category = "generator"
+license = "AGPL-3.0-only"
+library = "test_generator"
+languages = ["cpp"]
+dependencies = []
+cxx_standard = 26

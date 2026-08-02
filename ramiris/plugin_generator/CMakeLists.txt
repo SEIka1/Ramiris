@@ -5,14 +5,10 @@ file(GLOB_RECURSE RAMIRIS_PLUGIN_GENERATOR_SOURCES CONFIGURE_DEPENDS
 )
 
 if(RAMIRIS_PLUGIN_GENERATOR_SOURCES)
-    add_executable(ramiris_plugin_generator ${RAMIRIS_PLUGIN_GENERATOR_SOURCES})
-    ramiris_configure_cxx26(ramiris_plugin_generator PRIVATE)
-    target_include_directories(ramiris_plugin_generator PRIVATE "${PROJECT_SOURCE_DIR}")
+    add_library(ramiris_plugin_generator STATIC ${RAMIRIS_PLUGIN_GENERATOR_SOURCES})
+    ramiris_configure_cxx26(ramiris_plugin_generator PUBLIC)
+    target_include_directories(ramiris_plugin_generator PUBLIC "${PROJECT_SOURCE_DIR}")
     target_link_libraries(ramiris_plugin_generator PRIVATE ramiris_gear_core)
-
-    install(TARGETS ramiris_plugin_generator
-        RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}"
-    )
 else()
     message(STATUS "No plugin generator sources found; skipping ramiris_plugin_generator target")
 endif()

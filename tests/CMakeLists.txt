@@ -20,6 +20,9 @@ add_executable(ramiris_tests ALIAS tests)
 ramiris_configure_cxx26(tests PRIVATE)
 target_include_directories(tests PRIVATE "${PROJECT_SOURCE_DIR}")
 target_link_libraries(tests PRIVATE ramiris_gear_core GTest::gtest_main)
+if(TARGET ramiris_plugin_generator)
+    target_link_libraries(tests PRIVATE ramiris_plugin_generator)
+endif()
 target_compile_definitions(tests PRIVATE
     RAMIRIS_TEST_PLUGIN_ROOT="${CMAKE_BINARY_DIR}/test-plugins"
     RAMIRIS_BUILTIN_PLUGIN_ROOT="${CMAKE_BINARY_DIR}/plugins"

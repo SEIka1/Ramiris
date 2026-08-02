@@ -7,10 +7,13 @@
 #include "ramiris/plugin_layer/plugin_registry.hpp"
 
 #include <algorithm>
+#include <charconv>
 #include <cstddef>
+#include <cstdint>
 #include <stdexcept>
 #include <string>
 #include <string_view>
+#include <system_error>
 #include <vector>
 
 namespace ramiris {
@@ -24,11 +27,13 @@ public:
 private:
 	const plugin_record* find_command_plugin(
 		const project_context::plugin_command& command) const;
-	static void validate_command_args(const project_context::plugin_command& command,
-	                                  const plugin_record& record);
-	static void validate_dependency_order(
-		const std::vector<const plugin_record*>& records);
-	static bool value_matches_schema_type(const value& val, std::string_view type);
+		static void resolve_command_args(project_context::plugin_command& command,
+		                                 const plugin_record& record);
+		static void validate_dependency_order(
+			const std::vector<const plugin_record*>& records);
+		static bool value_matches_schema_type(const value& val, std::string_view type);
+		static value parse_default_value(const command_arg_schema& schema,
+		                                 const plugin_record& record);
 
 	const plugin_registry& registry_;
 };
@@ -49,16 +54,16 @@ inline void project_generator::generate(project_context& context) const
 	std::vector<const plugin_record*> records;
 	records.reserve(commands.size());
 
-	for (const project_context::plugin_command& command : commands) {
+	for (project_context::plugin_command& command : commands) {
 		const plugin_record* record = find_command_plugin(command);
-		validate_command_args(command, *record);
+		resolve_command_args(command, *record);
 		records.push_back(record);
 	}
 	validate_dependency_order(records);
 
 	for (std::size_t index = 0; index < commands.size(); ++index) {
-		const project_context::plugin_command& command = commands[index];
-		const plugin_record* record                    = records[index];
+		project_context::plugin_command& command = commands[index];
+		const plugin_record* record              = records[index];
 
 		if (command.action != "generate") {
 			throw std::runtime_error{"unsupported plugin action '" + command.action +
@@ -113,8 +118,8 @@ inline const plugin_record* project_generator::find_command_plugin(
 	return matches.front();
 }
 
-inline void project_generator::validate_command_args(
-	const project_context::plugin_command& command, const plugin_record& record)
+inline void project_generator::resolve_command_args(
+	project_context::plugin_command& command, const plugin_record& record)
 {
 	for (const command_arg_schema& schema : record.info.arguments) {
 		if (schema.name.empty() || schema.type.empty()) {
@@ -131,7 +136,11 @@ inline void project_generator::validate_command_args(
 	for (const command_arg_schema& schema : record.info.arguments) {
 		const auto arg = command.args.find(schema.name);
 		if (arg == command.args.end()) {
-			if (schema.required && schema.default_value.empty()) {
+			if (!schema.default_value.empty()) {
+				command.args.emplace(schema.name, parse_default_value(schema, record));
+				continue;
+			}
+			if (schema.required) {
 				throw std::runtime_error{"plugin '" + record.info.name +
 				                         "' requires command arg '" + schema.name + "'"};
 			}
@@ -211,6 +220,45 @@ inline bool project_generator::value_matches_schema_type(const value& val,
 	                         std::string{type}};
 }
 
-} // namespace ramiris
+inline value project_generator::parse_default_value(const command_arg_schema& schema,
+                                                    const plugin_record& record)
+{
+	if (schema.type == "string") {
+		return value{std::string_view{schema.default_value}};
+	}
+	if (schema.type == "integer") {
+		std::int64_t parsed = 0;
+		const char* begin   = schema.default_value.data();
+		const char* end     = schema.default_value.data() + schema.default_value.size();
+		const auto [ptr, ec] = std::from_chars(begin, end, parsed);
+		if (ec != std::errc{} || ptr != end) {
+			throw std::runtime_error{"plugin '" + record.info.name +
+			                         "' default for command arg '" + schema.name +
+			                         "' must be an integer"};
+		}
+		return value{parsed};
+	}
+	if (schema.type == "boolean") {
+		if (schema.default_value == "true") {
+			return value{true};
+		}
+		if (schema.default_value == "false") {
+			return value{false};
+		}
+		throw std::runtime_error{"plugin '" + record.info.name +
+		                         "' default for command arg '" + schema.name +
+		                         "' must be true or false"};
+	}
+	if (schema.type == "list" || schema.type == "map") {
+		throw std::runtime_error{"plugin '" + record.info.name +
+		                         "' cannot declare string defaults for " + schema.type +
+		                         " command arg '" + schema.name + "'"};
+	}
+
+	throw std::runtime_error{"unsupported command argument schema type: " +
+	                         schema.type};
+}
+
+	} // namespace ramiris
 
 #endif // RAMIRIS_PROJECT_GENERATOR_H

@@ -1,11 +1,19 @@
 #include "ramiris/gear/core/interface/interfaces/generator_plugin.hpp"
 #include "ramiris/gear/core/interface/registration.hpp"
 
+#include <iterator>
 #include <stdexcept>
 #include <string>
 #include <string_view>
 
 namespace {
+
+inline constexpr const char* README_GENERATOR_PLUGIN_LANGUAGES[] = {"cpp"};
+inline constexpr ramiris::plugin_argument_descriptor README_GENERATOR_PLUGIN_ARGUMENTS[] = {
+	{"path", "string", false, "README.md", "README output path"},
+	{"title", "string", false, nullptr, "README title"},
+	{"body", "string", false, nullptr, "README body"},
+};
 
 std::string command_string_arg(const ramiris::project_context& ctx,
                                std::string_view key,
@@ -90,4 +98,14 @@ public:
 
 } // namespace
 
-RAMIRIS_PLUGIN(ReadmeGeneratorPlugin)
+RAMIRIS_PLUGIN_WITH_STATIC_METADATA(
+	ReadmeGeneratorPlugin,
+	"readme",
+	"0.1.0",
+	"generator",
+	README_GENERATOR_PLUGIN_LANGUAGES,
+	std::size(README_GENERATOR_PLUGIN_LANGUAGES),
+	nullptr,
+	0,
+	README_GENERATOR_PLUGIN_ARGUMENTS,
+	std::size(README_GENERATOR_PLUGIN_ARGUMENTS))

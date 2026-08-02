@@ -4,14 +4,17 @@
 #define RAMIRIS_PROJECT_WRITER_H
 
 #include "ramiris/gear/core/interface/project_context.hpp"
+#include "ramiris/gear/template-engine/template_engine.hpp"
 
 #include <algorithm>
 #include <cerrno>
 #include <cstring>
 #include <filesystem>
 #include <fstream>
+#include <iterator>
 #include <stdexcept>
 #include <string>
+#include <vector>
 
 #if defined(_WIN32)
 #	ifndef NOMINMAX
@@ -33,11 +36,19 @@ public:
 
 private:
 	static std::filesystem::path safe_relative_path(std::string_view path);
-	static void ensure_directory(const std::filesystem::path& root,
-	                             const std::filesystem::path& relative);
-	static void write_file_no_follow(const std::filesystem::path& path,
-	                                 std::string_view content,
-	                                 bool overwrite);
+		static void ensure_directory(const std::filesystem::path& root,
+		                             const std::filesystem::path& relative);
+		static std::filesystem::path resolve_template_path(
+			const project_context& context,
+			std::string_view template_name);
+		static std::string read_template(const project_context& context,
+		                                 std::string_view template_name);
+		static template_engine::variables template_variables(
+			const project_context& context,
+			const project_context::generated_file& file);
+		static void write_file_no_follow(const std::filesystem::path& path,
+		                                 std::string_view content,
+		                                 bool overwrite);
 	static std::runtime_error file_error(const std::filesystem::path& path,
 	                                     std::string_view message);
 };
@@ -52,16 +63,17 @@ inline void project_writer::write(const project_context& context)
 	}
 
 	for (const project_context::generated_file& file : context.files_to_generate()) {
-		if (!file.has_inline_content) {
-			throw std::runtime_error{"template rendering is not implemented for file: " +
-			                         file.path};
-		}
-
 		const std::filesystem::path relative_path = safe_relative_path(file.path);
 		const std::filesystem::path output_path   = root / relative_path;
 		ensure_directory(root, relative_path.parent_path());
 
-		write_file_no_follow(output_path, file.content,
+		const std::string content =
+			file.has_inline_content
+				? file.content
+				: template_engine::render(read_template(context, file.template_name),
+				                          template_variables(context, file));
+
+		write_file_no_follow(output_path, content,
 		                     context.overwrite_existing_files());
 	}
 }
@@ -122,6 +134,70 @@ inline void project_writer::ensure_directory(const std::filesystem::path& root,
 
 		std::filesystem::create_directory(current);
 	}
+}
+
+inline std::filesystem::path project_writer::resolve_template_path(
+	const project_context& context,
+	std::string_view template_name)
+{
+	if (template_name.empty()) {
+		throw std::runtime_error{"template name cannot be empty"};
+	}
+
+	const std::filesystem::path requested{template_name};
+	if (requested.is_absolute()) {
+		return requested;
+	}
+
+	std::vector<std::filesystem::path> candidates;
+	const std::filesystem::path template_root{context.template_root()};
+	candidates.push_back(template_root / context.language() / requested);
+	candidates.push_back(template_root / "common" / requested);
+	candidates.push_back(template_root / requested);
+	candidates.push_back(requested);
+
+	for (const std::filesystem::path& candidate : candidates) {
+		std::error_code ec;
+		if (std::filesystem::is_regular_file(candidate, ec)) {
+			return candidate;
+		}
+	}
+
+	throw std::runtime_error{"template was not found: " + std::string{template_name}};
+}
+
+inline std::string project_writer::read_template(const project_context& context,
+                                                 std::string_view template_name)
+{
+	const std::filesystem::path path = resolve_template_path(context, template_name);
+	std::ifstream input{path};
+	if (!input) {
+		throw file_error(path, "failed to open template");
+	}
+
+	return std::string{std::istreambuf_iterator<char>{input},
+	                   std::istreambuf_iterator<char>{}};
+}
+
+inline template_engine::variables project_writer::template_variables(
+	const project_context& context,
+	const project_context::generated_file& file)
+{
+	template_engine::variables vars = context.variables();
+	vars["project"] = value{std::map<std::string, value>{
+		{"name", value{std::string_view{context.project_name()}}},
+		{"version", value{std::string_view{context.project_version()}}},
+		{"description", value{std::string_view{context.description()}}},
+		{"author", value{std::string_view{context.author()}}},
+		{"license", value{std::string_view{context.license()}}},
+		{"language", value{std::string_view{context.language()}}},
+	}};
+
+	for (const auto& [key, val] : file.variables) {
+		vars[key] = val;
+	}
+
+	return vars;
 }
 
 inline void project_writer::write_file_no_follow(const std::filesystem::path& path,

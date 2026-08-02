@@ -7,3 +7,10 @@ library = "test_generator"
 languages = ["cpp"]
 dependencies = []
 cxx_standard = 26
+
+[[arguments]]
+name = "label"
+type = "string"
+required = false
+default = "from-schema"
+description = "Test default label"

@@ -196,9 +196,11 @@ project_config load_project_config(const std::filesystem::path& path)
 		read_string(table, "build_system", read_string(table, "build", config.build_system));
 	config.project_type =
 		read_string(table, "project_type", read_string(table, "type", config.project_type));
-	config.output_path =
-		read_path(table, "output_path", read_path(table, "path", config.output_path));
-	config.overwrite = read_bool(table, "overwrite", config.overwrite);
+		config.output_path =
+			read_path(table, "output_path", read_path(table, "path", config.output_path));
+		config.template_root =
+			read_path(table, "template_root", read_path(table, "templates", config.template_root));
+		config.overwrite = read_bool(table, "overwrite", config.overwrite);
 
 	if (config.name.empty()) {
 		throw std::runtime_error{"project config is missing required field 'name'"};
@@ -257,8 +259,9 @@ project_context to_project_context(const project_config& config)
 	context.set_description(config.description);
 	context.set_author(config.author);
 	context.set_license(config.license);
-	context.set_output_dir(config.output_path.string());
-	context.set_overwrite_policy(
+		context.set_output_dir(config.output_path.string());
+		context.set_template_root(config.template_root.string());
+		context.set_overwrite_policy(
 		config.overwrite
 			? project_context::file_overwrite_policy::overwrite_existing
 			: project_context::file_overwrite_policy::fail_if_exists);

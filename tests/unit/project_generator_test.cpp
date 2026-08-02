@@ -79,6 +79,26 @@ TEST(ProjectGenerator, ReportsCommandArgTypeMismatch)
 	std::filesystem::remove_all(output_dir);
 }
 
+TEST(ProjectGenerator, AppliesSchemaDefaultsBeforePluginExecution)
+{
+	ramiris::plugin_registry registry =
+		ramiris::plugin_registry::load_from({RAMIRIS_TEST_PLUGIN_ROOT});
+
+	const std::filesystem::path output_dir = make_temp_directory();
+	ramiris::project_context context;
+	context.set_project_name("demo");
+	context.set_language("cpp");
+	context.set_output_dir(output_dir.string());
+	context.add_plugin_command("generator", "test-generator");
+
+	ramiris::project_generator generator{registry};
+	generator.generate(context);
+
+	EXPECT_EQ(context.get_variable("test_generator_label").as_string(), "from-schema");
+
+	std::filesystem::remove_all(output_dir);
+}
+
 TEST(ProjectGenerator, ReportsDependencyOrderViolation)
 {
 	ramiris::plugin_registry registry =

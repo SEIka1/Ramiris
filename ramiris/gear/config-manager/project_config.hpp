@@ -31,8 +31,9 @@ struct project_config {
 	std::string description;
 	std::string author;
 	std::string license;
-	std::filesystem::path output_path = ".";
-	bool overwrite                   = false;
+		std::filesystem::path output_path = ".";
+		std::filesystem::path template_root = "templates";
+		bool overwrite                   = false;
 	std::string language              = "cpp";
 	std::string build_system          = "cmake";
 	std::string project_type          = "console-app";

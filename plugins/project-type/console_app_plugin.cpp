@@ -1,11 +1,20 @@
 #include "ramiris/gear/core/interface/interfaces/project_type_plugin.hpp"
 #include "ramiris/gear/core/interface/registration.hpp"
 
+#include <iterator>
 #include <stdexcept>
 #include <string>
 #include <string_view>
 
 namespace {
+
+inline constexpr const char* CONSOLE_APP_PLUGIN_LANGUAGES[] = {"cpp"};
+inline constexpr const char* CONSOLE_APP_PLUGIN_DEPENDENCIES[] = {"language/cpp"};
+inline constexpr ramiris::plugin_argument_descriptor CONSOLE_APP_PLUGIN_ARGUMENTS[] = {
+	{"entrypoint", "string", false, "src/main.cpp", "Generated C++ entrypoint path"},
+	{"message", "string", false, nullptr,
+	 "Message printed by the generated console application"},
+};
 
 std::string escape_cpp_string(std::string_view value)
 {
@@ -103,4 +112,14 @@ public:
 
 } // namespace
 
-RAMIRIS_PLUGIN(ConsoleAppPlugin)
+RAMIRIS_PLUGIN_WITH_STATIC_METADATA(
+	ConsoleAppPlugin,
+	"console-app",
+	"0.1.0",
+	"project-type",
+	CONSOLE_APP_PLUGIN_LANGUAGES,
+	std::size(CONSOLE_APP_PLUGIN_LANGUAGES),
+	CONSOLE_APP_PLUGIN_DEPENDENCIES,
+	std::size(CONSOLE_APP_PLUGIN_DEPENDENCIES),
+	CONSOLE_APP_PLUGIN_ARGUMENTS,
+	std::size(CONSOLE_APP_PLUGIN_ARGUMENTS))

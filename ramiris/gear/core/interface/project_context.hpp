@@ -78,11 +78,13 @@ public:
 	const std::string& license() const noexcept;
 	void set_license(std::string_view lic);
 
-	const std::string& output_dir() const noexcept;
-	void set_output_dir(std::string_view dir);
-	file_overwrite_policy overwrite_policy() const noexcept;
-	void set_overwrite_policy(file_overwrite_policy policy) noexcept;
-	bool overwrite_existing_files() const noexcept;
+		const std::string& output_dir() const noexcept;
+		void set_output_dir(std::string_view dir);
+		const std::string& template_root() const noexcept;
+		void set_template_root(std::string_view dir);
+		file_overwrite_policy overwrite_policy() const noexcept;
+		void set_overwrite_policy(file_overwrite_policy policy) noexcept;
+		bool overwrite_existing_files() const noexcept;
 
 	const std::string& language() const noexcept;
 	void set_language(std::string_view lang);
@@ -121,18 +123,20 @@ public:
 	void set_selected(std::string_view category, std::string_view plugin_name);
 	std::string get_selected(std::string_view category) const;
 
-	void set_variable(std::string_view key, const value& val);
-	value get_variable(std::string_view key) const;
-	bool has_variable(std::string_view key) const;
+		void set_variable(std::string_view key, const value& val);
+		const std::map<std::string, value>& variables() const noexcept;
+		value get_variable(std::string_view key) const;
+		bool has_variable(std::string_view key) const;
 
 private:
 	std::string project_name_;
 	std::string project_version_;
 	std::string description_;
 	std::string author_;
-	std::string license_;
-	std::string output_dir_ = ".";
-	std::string language_   = "cpp";
+		std::string license_;
+		std::string output_dir_ = ".";
+		std::string template_root_ = "templates";
+		std::string language_   = "cpp";
 	bool debug_mode_        = true;
 	file_overwrite_policy overwrite_policy_ =
 		file_overwrite_policy::fail_if_exists;
@@ -247,6 +251,16 @@ inline const std::string& project_context::output_dir() const noexcept
 inline void project_context::set_output_dir(std::string_view dir)
 {
 	output_dir_ = std::string{dir};
+}
+
+inline const std::string& project_context::template_root() const noexcept
+{
+	return template_root_;
+}
+
+inline void project_context::set_template_root(std::string_view dir)
+{
+	template_root_ = std::string{dir};
 }
 
 inline project_context::file_overwrite_policy project_context::overwrite_policy() const
@@ -412,6 +426,11 @@ inline std::string project_context::get_selected(std::string_view category) cons
 inline void project_context::set_variable(std::string_view key, const value& val)
 {
 	variables_[std::string{key}] = val;
+}
+
+inline const std::map<std::string, value>& project_context::variables() const noexcept
+{
+	return variables_;
 }
 
 inline value project_context::get_variable(std::string_view key) const

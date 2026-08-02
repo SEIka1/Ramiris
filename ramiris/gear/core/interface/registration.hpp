@@ -120,8 +120,8 @@ inline const plugin_descriptor& runtime_plugin_descriptor()
 #define RAMIRIS_PLUGIN_API_VERSION(major, minor, patch) \
 	::ramiris::ramiris_check_api_compatible((major), (minor), (patch))
 
-#define RAMIRIS_PLUGIN(PluginType)                                                   \
-	extern "C" {                                                                     \
+	#define RAMIRIS_PLUGIN(PluginType)                                                   \
+		extern "C" {                                                                     \
 	bool ramiris_check_api_version(int major, int minor, int patch)                   \
 	{                                                                                \
 		return RAMIRIS_PLUGIN_API_VERSION(major, minor, patch);                      \
@@ -137,53 +137,55 @@ inline const plugin_descriptor& runtime_plugin_descriptor()
 	const ::ramiris::plugin_descriptor* ramiris_plugin_descriptor()                   \
 	{                                                                                \
 		return &::ramiris::detail::runtime_plugin_descriptor<PluginType>();           \
-	}                                                                                \
-	}
+		}                                                                                \
+		}
 
-#define RAMIRIS_PLUGIN_WITH_METADATA(PluginType, PluginName, PluginVersion,          \
-                                     PluginCategory, ...)                            \
-	namespace {                                                                      \
-	inline constexpr const char* ramiris_plugin_languages[] = {__VA_ARGS__};          \
-	inline constexpr ::ramiris::plugin_descriptor ramiris_static_plugin_descriptor{    \
-		::ramiris::RAMIRIS_PLUGIN_DESCRIPTOR_ABI_VERSION,                            \
-		sizeof(::ramiris::plugin_descriptor),                                        \
-		::ramiris::RAMIRIS_PLUGIN_DESCRIPTOR_ABI_CHECKSUM,                           \
-		::ramiris::RAMIRIS_API_MAJOR,                                                \
-		::ramiris::RAMIRIS_API_MINOR,                                                \
-		::ramiris::RAMIRIS_API_PATCH,                                                \
-		PluginName,                                                                  \
-		PluginVersion,                                                               \
-		PluginCategory,                                                              \
-		ramiris_plugin_languages,                                                    \
-		sizeof(ramiris_plugin_languages) / sizeof(ramiris_plugin_languages[0]),       \
-		nullptr,                                                                     \
-		0,                                                                           \
-		nullptr,                                                                     \
-		0,                                                                           \
-		::ramiris::RAMIRIS_SDK_VERSION,                                              \
-		::ramiris::RAMIRIS_COMPILER_ID,                                              \
-		::ramiris::RAMIRIS_COMPILER_VERSION,                                         \
-		::ramiris::RAMIRIS_PLUGIN_CXX_STANDARD,                                      \
-		::ramiris::RAMIRIS_PLATFORM_ID,                                              \
-	};                                                                               \
-	}                                                                                \
-	extern "C" {                                                                     \
-	bool ramiris_check_api_version(int major, int minor, int patch)                   \
-	{                                                                                \
-		return RAMIRIS_PLUGIN_API_VERSION(major, minor, patch);                      \
-	}                                                                                \
-	::ramiris::IPlugin* ramiris_create_plugin()                                      \
-	{                                                                                \
-		return new PluginType();                                                     \
-	}                                                                                \
-	void ramiris_destroy_plugin(::ramiris::IPlugin* p)                                \
-	{                                                                                \
-		delete p;                                                                    \
-	}                                                                                \
-	const ::ramiris::plugin_descriptor* ramiris_plugin_descriptor()                   \
-	{                                                                                \
-		return &ramiris_static_plugin_descriptor;                                    \
-	}                                                                                \
-	}
+	#define RAMIRIS_PLUGIN_WITH_STATIC_METADATA(PluginType, PluginName, PluginVersion,   \
+	                                            PluginCategory, PluginLanguages,         \
+	                                            PluginLanguageCount, PluginDependencies, \
+	                                            PluginDependencyCount, PluginArguments,  \
+	                                            PluginArgumentCount)                     \
+		namespace {                                                                      \
+		inline constexpr ::ramiris::plugin_descriptor ramiris_static_plugin_descriptor{    \
+			::ramiris::RAMIRIS_PLUGIN_DESCRIPTOR_ABI_VERSION,                            \
+			sizeof(::ramiris::plugin_descriptor),                                        \
+			::ramiris::RAMIRIS_PLUGIN_DESCRIPTOR_ABI_CHECKSUM,                           \
+			::ramiris::RAMIRIS_API_MAJOR,                                                \
+			::ramiris::RAMIRIS_API_MINOR,                                                \
+			::ramiris::RAMIRIS_API_PATCH,                                                \
+			PluginName,                                                                  \
+			PluginVersion,                                                               \
+			PluginCategory,                                                              \
+			PluginLanguages,                                                             \
+			PluginLanguageCount,                                                         \
+			PluginDependencies,                                                          \
+			PluginDependencyCount,                                                       \
+			PluginArguments,                                                             \
+			PluginArgumentCount,                                                         \
+			::ramiris::RAMIRIS_SDK_VERSION,                                              \
+			::ramiris::RAMIRIS_COMPILER_ID,                                              \
+			::ramiris::RAMIRIS_COMPILER_VERSION,                                         \
+			::ramiris::RAMIRIS_PLUGIN_CXX_STANDARD,                                      \
+			::ramiris::RAMIRIS_PLATFORM_ID,                                              \
+		};                                                                               \
+		}                                                                                \
+		extern "C" {                                                                     \
+		bool ramiris_check_api_version(int major, int minor, int patch)                   \
+		{                                                                                \
+			return RAMIRIS_PLUGIN_API_VERSION(major, minor, patch);                      \
+		}                                                                                \
+		::ramiris::IPlugin* ramiris_create_plugin()                                      \
+		{                                                                                \
+			return new PluginType();                                                     \
+		}                                                                                \
+		void ramiris_destroy_plugin(::ramiris::IPlugin* p)                                \
+		{                                                                                \
+			delete p;                                                                    \
+		}                                                                                \
+		const ::ramiris::plugin_descriptor* ramiris_plugin_descriptor()                   \
+		{                                                                                \
+			return &ramiris_static_plugin_descriptor;                                    \
+		}                                                                                \
+		}
 
-#endif // RAMIRIS_REGISTRATION_H
+	#endif // RAMIRIS_REGISTRATION_H

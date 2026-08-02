@@ -208,6 +208,10 @@ target_compile_definitions(ramiris PRIVATE
     RAMIRIS_INSTALL_PLUGIN_ROOT="${CMAKE_INSTALL_FULL_LIBDIR}/ramiris/plugins"
 )
 
+if(TARGET ramiris_plugin_generator)
+    target_link_libraries(ramiris PRIVATE ramiris_plugin_generator)
+endif()
+
 if(RAMIRIS_CLI_SOURCES)
     ramiris_find_or_fetch_cli11()
     target_link_libraries(ramiris PRIVATE CLI11::CLI11)

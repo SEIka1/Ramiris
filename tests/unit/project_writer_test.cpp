@@ -70,6 +70,33 @@ TEST(ProjectWriter, OverwritesExistingFilesWhenPolicyAllowsIt)
 	std::filesystem::remove_all(output_dir);
 }
 
+TEST(ProjectWriter, RendersTemplatesWithProjectAndFileVariables)
+{
+	const std::filesystem::path temp_dir      = make_temp_directory();
+	const std::filesystem::path output_dir    = temp_dir / "out";
+	const std::filesystem::path template_root = temp_dir / "templates";
+	std::filesystem::create_directories(template_root / "cpp");
+	{
+		std::ofstream tpl{template_root / "cpp" / "README.md.tpl"};
+		tpl << "# {{ project.name }}\n\n{{ body }}\n";
+	}
+
+	ramiris::project_context context;
+	context.set_project_name("demo");
+	context.set_language("cpp");
+	context.set_output_dir(output_dir.string());
+	context.set_template_root(template_root.string());
+	context.add_file_with_vars("README.md", "README.md.tpl",
+	                           {{"body", ramiris::value{"Generated from template."}}});
+
+	ramiris::project_writer::write(context);
+
+	EXPECT_EQ(read_file(output_dir / "README.md"),
+	          "# demo\n\nGenerated from template.\n");
+
+	std::filesystem::remove_all(temp_dir);
+}
+
 TEST(ProjectWriter, RejectsSymlinkFileTargetsEvenWhenOverwriteIsEnabled)
 {
 	const std::filesystem::path temp_dir   = make_temp_directory();

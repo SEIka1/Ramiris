@@ -1,11 +1,18 @@
 #include "ramiris/gear/core/interface/interfaces/language_plugin.hpp"
 #include "ramiris/gear/core/interface/registration.hpp"
 
+#include <iterator>
 #include <stdexcept>
 #include <string>
 #include <string_view>
 
 namespace {
+
+inline constexpr const char* CPP_LANGUAGE_PLUGIN_LANGUAGES[] = {"cpp"};
+inline constexpr ramiris::plugin_argument_descriptor CPP_LANGUAGE_PLUGIN_ARGUMENTS[] = {
+	{"source_dir", "string", false, "src", "Directory for C++ source files"},
+};
+
 std::string command_string_arg(const ramiris::project_context& ctx,
                                std::string_view key,
                                std::string fallback)
@@ -69,4 +76,14 @@ public:
 };
 } // namespace
 
-RAMIRIS_PLUGIN(CppLanguagePlugin)
+RAMIRIS_PLUGIN_WITH_STATIC_METADATA(
+	CppLanguagePlugin,
+	"cpp",
+	"0.1.0",
+	"language",
+	CPP_LANGUAGE_PLUGIN_LANGUAGES,
+	std::size(CPP_LANGUAGE_PLUGIN_LANGUAGES),
+	nullptr,
+	0,
+	CPP_LANGUAGE_PLUGIN_ARGUMENTS,
+	std::size(CPP_LANGUAGE_PLUGIN_ARGUMENTS))

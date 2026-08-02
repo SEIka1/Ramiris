@@ -1,11 +1,17 @@
 #include "ramiris/gear/core/interface/interfaces/quality_plugin.hpp"
 #include "ramiris/gear/core/interface/registration.hpp"
 
+#include <iterator>
 #include <stdexcept>
 #include <string>
 #include <string_view>
 
 namespace {
+
+inline constexpr const char* CLANG_FORMAT_PLUGIN_LANGUAGES[] = {"cpp"};
+inline constexpr ramiris::plugin_argument_descriptor CLANG_FORMAT_PLUGIN_ARGUMENTS[] = {
+	{"style", "string", false, "LLVM", "Base clang-format style"},
+};
 
 std::string command_string_arg(const ramiris::project_context& ctx,
                                std::string_view key,
@@ -76,4 +82,14 @@ public:
 
 } // namespace
 
-RAMIRIS_PLUGIN(ClangFormatPlugin)
+RAMIRIS_PLUGIN_WITH_STATIC_METADATA(
+	ClangFormatPlugin,
+	"clang-format",
+	"0.1.0",
+	"quality",
+	CLANG_FORMAT_PLUGIN_LANGUAGES,
+	std::size(CLANG_FORMAT_PLUGIN_LANGUAGES),
+	nullptr,
+	0,
+	CLANG_FORMAT_PLUGIN_ARGUMENTS,
+	std::size(CLANG_FORMAT_PLUGIN_ARGUMENTS))

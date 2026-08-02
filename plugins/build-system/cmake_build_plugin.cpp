@@ -3,11 +3,22 @@
 
 #include <cctype>
 #include <filesystem>
+#include <iterator>
 #include <stdexcept>
 #include <string>
 #include <string_view>
 
 namespace {
+
+inline constexpr const char* CMAKE_BUILD_PLUGIN_LANGUAGES[] = {"cpp"};
+inline constexpr const char* CMAKE_BUILD_PLUGIN_DEPENDENCIES[] = {
+	"project-type/console-app"};
+inline constexpr ramiris::plugin_argument_descriptor CMAKE_BUILD_PLUGIN_ARGUMENTS[] = {
+	{"target", "string", false, nullptr, "CMake target name"},
+	{"source", "string", false, "src/main.cpp",
+	 "C++ source file passed to add_executable"},
+	{"standard", "integer", false, "26", "C++ standard between 17 and 26"},
+};
 
 std::string cmake_identifier(std::string_view value)
 {
@@ -212,4 +223,14 @@ public:
 
 } // namespace
 
-RAMIRIS_PLUGIN(CMakeBuildPlugin)
+RAMIRIS_PLUGIN_WITH_STATIC_METADATA(
+	CMakeBuildPlugin,
+	"cmake",
+	"0.1.0",
+	"build-system",
+	CMAKE_BUILD_PLUGIN_LANGUAGES,
+	std::size(CMAKE_BUILD_PLUGIN_LANGUAGES),
+	CMAKE_BUILD_PLUGIN_DEPENDENCIES,
+	std::size(CMAKE_BUILD_PLUGIN_DEPENDENCIES),
+	CMAKE_BUILD_PLUGIN_ARGUMENTS,
+	std::size(CMAKE_BUILD_PLUGIN_ARGUMENTS))

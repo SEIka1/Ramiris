@@ -3,6 +3,8 @@
 #include "ramiris/gear/core/interface/interfaces/generator_plugin.hpp"
 #include "ramiris/gear/core/interface/registration.hpp"
 
+#include <iterator>
+
 namespace {
 
 class RuntimeDescriptorPlugin final : public ramiris::IGeneratorPlugin {
@@ -52,6 +54,11 @@ public:
 
 class MetadataPlugin final : public ramiris::IGeneratorPlugin {
 public:
+	MetadataPlugin()
+	{
+		++constructions;
+	}
+
 	std::string name() const override
 	{
 		return "metadata";
@@ -75,11 +82,25 @@ public:
 	{
 		return "metadata";
 	}
+
+	inline static int constructions = 0;
 };
+
+inline constexpr const char* METADATA_PLUGIN_LANGUAGES[] = {"cpp", "python"};
 
 } // namespace
 
-RAMIRIS_PLUGIN_WITH_METADATA(MetadataPlugin, "metadata", "0.1.0", "generator", "cpp", "python")
+RAMIRIS_PLUGIN_WITH_STATIC_METADATA(
+	MetadataPlugin,
+	"metadata",
+	"0.1.0",
+	"generator",
+	METADATA_PLUGIN_LANGUAGES,
+	std::size(METADATA_PLUGIN_LANGUAGES),
+	nullptr,
+	0,
+	nullptr,
+	0)
 
 TEST(PluginApi, CategoriesAreStable)
 {
@@ -127,6 +148,7 @@ TEST(PluginApi, RuntimeDescriptorCacheReadsPluginMetadata)
 
 TEST(PluginApi, MetadataMacroExportsDescriptorWithoutRuntimeDiscovery)
 {
+	MetadataPlugin::constructions = 0;
 	const auto* descriptor = ramiris_plugin_descriptor();
 
 	ASSERT_NE(descriptor, nullptr);
@@ -143,6 +165,7 @@ TEST(PluginApi, MetadataMacroExportsDescriptorWithoutRuntimeDiscovery)
 	EXPECT_TRUE(ramiris_check_api_version(ramiris::RAMIRIS_API_MAJOR,
 	                                      ramiris::RAMIRIS_API_MINOR,
 	                                      ramiris::RAMIRIS_API_PATCH));
+	EXPECT_EQ(MetadataPlugin::constructions, 0);
 }
 
 TEST(PluginApi, ValueAccessorsFailExplicitlyOnTypeMismatch)

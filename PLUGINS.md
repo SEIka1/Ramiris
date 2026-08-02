@@ -86,6 +86,24 @@ default = "Notes"
 description = "Generated notes title"
 ```
 
+You can generate the same kind of skeleton from the CLI:
+
+```bash
+ramiris generate-plugin \
+  --name notes \
+  --category generator \
+  --license MIT \
+  --language cpp \
+  --dependency language/cpp \
+  --arg title:string=Notes \
+  --required-arg path:string
+```
+
+Generated skeletons use `RAMIRIS_PLUGIN_WITH_STATIC_METADATA(...)`, emit a
+sidecar manifest, and reject invalid dependency ids before files are written.
+The generated CMake expects `ramiris_add_plugin` from a Ramiris-aware parent
+project; standalone `find_package(Ramiris)` support is not available yet.
+
 Using the plugin from config:
 
 ```toml

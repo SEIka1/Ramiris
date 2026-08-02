@@ -104,6 +104,33 @@ Plugin install validates the manifest and then loads the native library once to
 verify that its exported descriptor matches the manifest. Reinstalling over an
 existing plugin requires `--overwrite`.
 
+## Plugin Generation
+
+Generate a plugin skeleton:
+
+```bash
+./cmake-build-debug/bin/ramiris generate-plugin \
+  --name notes \
+  --category generator \
+  --license MIT \
+  --language cpp \
+  --dependency language/cpp \
+  --arg title:string=Notes \
+  --required-arg path:string \
+  --path /tmp/ramiris-notes-plugin
+```
+
+The generator writes:
+
+- `<library>_plugin.cpp`
+- `<library>.ramiris-plugin.toml`
+- `CMakeLists.txt`
+- `README.md`
+
+Generated `CMakeLists.txt` currently expects the `ramiris_add_plugin` helper to
+be available from a parent Ramiris-aware CMake project. A standalone installed
+plugin SDK package is not implemented yet.
+
 ## Config Commands
 
 Config files are TOML. Generation is controlled by ordered plugin commands:
